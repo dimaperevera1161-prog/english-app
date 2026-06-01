@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 3000 — Топ слова</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --accent: #1a3a2a;
+  --accent2: #4a9c6f;
+  --accent-light: #e8f5ee;
+  --text: #111;
+  --muted: #666;
+  --border: #e0ddd4;
+  --radius: 14px;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --correct-bg: #e6f5ec;
+  --correct-border: #4a9c6f;
+  --correct-text: #1a3a2a;
+  --wrong-bg: #fde8e8;
+  --wrong-border: #e08080;
+  --wrong-text: #7a1a1a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+header { background: var(--accent); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: var(--mono); font-size: 17px; letter-spacing: -0.5px; }
+.badges { display: flex; gap: 8px; align-items: center; }
+.badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+.badge-green { background: var(--accent2); color: #fff; }
+.badge-gold { background: #c9a84c; color: #fff; }
+
+/* TABS */
+.tabs { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; }
+.tab { flex: 1; padding: 13px 8px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: var(--sans); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* CONTENT */
+.content { padding: 16px; max-width: 520px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+/* SEARCH + FILTER */
+.controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.search-box { flex: 1; min-width: 160px; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-family: var(--sans); background: var(--surface); color: var(--text); outline: none; }
+.search-box:focus { border-color: var(--accent2); }
+.filter-select { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-family: var(--sans); background: var(--surface); color: var(--text); cursor: pointer; outline: none; }
+
+/* FLIP CARD */
+.flip-wrap { margin-bottom: 12px; }
+.flip-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); min-height: 210px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 2rem 1.5rem; text-align: center; transition: transform 0.07s; position: relative; user-select: none; }
+.flip-card:active { transform: scale(0.98); }
+.flip-tag { position: absolute; top: 12px; left: 14px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.flip-num { position: absolute; top: 12px; right: 14px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.word-big { font-family: var(--mono); font-size: 34px; font-weight: 700; }
+.word-pos { font-size: 12px; color: var(--accent2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.word-trans { font-size: 22px; color: var(--accent); font-weight: 600; }
+.word-ex { font-size: 13px; color: var(--muted); font-style: italic; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; line-height: 1.5; }
+.tap-hint { font-size: 12px; color: var(--muted); }
+.learned-badge { position: absolute; top: 12px; left: 14px; font-size: 10px; background: var(--correct-bg); color: var(--correct-text); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--correct-border); font-weight: 600; }
+
+/* NAV */
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.nav-btn { border: 1px solid var(--border); background: var(--surface); padding: 9px 18px; border-radius: var(--radius); cursor: pointer; font-size: 14px; font-family: var(--sans); color: var(--text); transition: background 0.15s; }
+.nav-btn:hover { background: var(--bg); }
+.nav-btn:disabled { opacity: 0.35; cursor: default; }
+.progress-info { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
+
+/* MARK BUTTONS */
+.mark-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.mark-btn { padding: 11px; border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 600; font-family: var(--sans); transition: all 0.15s; }
+.mark-known { border: 1px solid var(--correct-border); background: var(--correct-bg); color: var(--correct-text); }
+.mark-known:hover { background: #d4edbe; }
+.mark-skip { border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+.mark-skip:hover { background: var(--bg); }
+
+/* PROGRESS BAR */
+.prog-bar-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 16px; overflow: hidden; }
+.prog-bar { background: var(--accent2); height: 4px; border-radius: 4px; transition: width 0.4s; }
+
+/* WORD LIST */
+.word-list { display: flex; flex-direction: column; gap: 6px; }
+.word-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.1s; }
+.word-row:hover { background: var(--bg); }
+.word-row.is-learned { border-left: 3px solid var(--correct-border); }
+.wrow-num { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 30px; }
+.wrow-en { font-weight: 600; font-size: 15px; flex: 1; }
+.wrow-ru { font-size: 13px; color: var(--muted); }
+.wrow-pos { font-size: 10px; background: var(--accent-light); color: var(--accent2); padding: 2px 7px; border-radius: 20px; font-weight: 600; text-transform: uppercase; }
+
+/* QUIZ */
+.quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.quiz-q { font-size: 17px; font-weight: 600; margin-bottom: 16px; line-height: 1.4; }
+.quiz-word { font-family: var(--mono); color: var(--accent2); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.opt { border: 1px solid var(--border); background: var(--bg); padding: 13px 10px; border-radius: var(--radius); cursor: pointer; font-size: 14px; font-family: var(--sans); color: var(--text); text-align: center; transition: all 0.15s; line-height: 1.3; }
+.opt:hover:not(:disabled) { background: var(--border); }
+.opt.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); font-weight: 600; }
+.opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+.opt:disabled { cursor: default; }
+.feedback { font-size: 14px; min-height: 22px; margin-bottom: 12px; font-weight: 500; }
+.feedback.ok { color: var(--correct-text); }
+.feedback.err { color: var(--wrong-text); }
+.next-q-btn { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--sans); display: none; transition: background 0.15s; }
+.next-q-btn:hover { background: #0f2218; }
+
+/* LOADING */
+.loading-overlay { position: fixed; inset: 0; background: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 100; }
+.loading-overlay.hidden { display: none; }
+.loading-title { font-family: var(--mono); color: #fff; font-size: 20px; }
+.loading-sub { color: #aacdb8; font-size: 14px; text-align: center; max-width: 280px; line-height: 1.6; }
+.loading-bar-wrap { width: 260px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+.loading-bar { height: 6px; background: var(--accent2); border-radius: 4px; transition: width 0.3s; width: 0%; }
+.loading-count { font-family: var(--mono); color: var(--accent2); font-size: 14px; }
+.error-box { background: #fff1f1; border: 1px solid #fcc; border-radius: var(--radius); padding: 16px; margin-bottom: 14px; font-size: 14px; color: #800; }
+.retry-btn { margin-top: 10px; padding: 8px 16px; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-family: var(--sans); font-size: 13px; }
+
+/* PAGINATION */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.page-btn { border: 1px solid var(--border); background: var(--surface); padding: 7px 14px; border-radius: var(--radius); cursor: pointer; font-size: 13px; font-family: var(--sans); color: var(--text); }
+.page-btn:hover { background: var(--bg); }
+.page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.page-info { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-title">🇬🇧 English 3000</div>
+  <div class="loading-sub">Генерируем 3000 самых популярных слов с переводом и примерами...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loadBar"></div></div>
+  <div class="loading-count" id="loadCount">0 / 3000 слов</div>
+  <div class="loading-sub" id="loadStatus">Подключаемся к AI...</div>
+</div>
+
+<header>
+  <div class="logo">📖 English 3000</div>
+  <div class="badges">
+    <span class="badge badge-gold" id="learnedBadge">0 изучено</span>
+    <span class="badge badge-green" id="totalBadge">0 слов</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('cards',this)">🃏 Карточки</button>
+  <button class="tab" onclick="switchTab('list',this)">📋 Список</button>
+  <button class="tab" onclick="switchTab('quiz',this)">✏️ Тест</button>
+</div>
+
+<div class="content">
+
+  <!-- CARDS -->
+  <div class="section active" id="tab-cards">
+    <div id="cardsError" class="error-box" style="display:none;">
+      Ошибка загрузки слов. <button class="retry-btn" onclick="retryLoad()">Попробовать снова</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Позиция</div><div class="stat-val" id="cPos">—</div></div>
+      <div class="stat"><div class="stat-label">Изучено</div><div class="stat-val" id="cLearned">0</div></div>
+      <div class="stat"><div class="stat-label">Осталось</div><div class="stat-val" id="cLeft">—</div></div>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+    <div class="flip-wrap">
+      <div class="flip-card" id="flipCard" onclick="flipCard()">
+        <div id="cardFront">
+          <div class="flip-tag" id="cardPos">#1</div>
+          <div class="word-big" id="cEn">—</div>
+          <div class="word-pos" id="cPos2"></div>
+          <div class="tap-hint">Нажми чтобы увидеть перевод</div>
+        </div>
+        <div id="cardBack" style="display:none; width:100%; text-align:center; position:relative;">
+          <div class="flip-num" id="cardPos3">#1</div>
+          <div class="word-big" id="cEn2">—</div>
+          <div class="word-pos" id="cPos4"></div>
+          <div class="word-trans" id="cRu">—</div>
+          <div class="word-ex" id="cEx">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()" id="prevBtn">← Назад</button>
+      <div class="progress-info" id="cardProgress">1 / 3000</div>
+      <button class="nav-btn" onclick="nextCard()" id="nextBtn">Вперёд →</button>
+    </div>
+    <div class="mark-row">
+      <button class="mark-btn mark-known" onclick="markKnown()">✓ Знаю</button>
+      <button class="mark-btn mark-skip" onclick="nextCard()">→ Пропустить</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <select class="filter-select" style="flex:1;" onchange="jumpToCategory(this.value)" id="catJump">
+        <option value="">Все категории</option>
+      </select>
+      <button class="nav-btn" onclick="shuffleCards()" style="font-size:13px;">🔀 Перемешать</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div class="section" id="tab-list">
+    <div class="controls">
+      <input class="search-box" type="text" placeholder="🔍 Поиск слова..." oninput="searchWords(this.value)" id="searchInput">
+      <select class="filter-select" onchange="filterByPos(this.value)">
+        <option value="">Все части речи</option>
+        <option value="noun">Существительные</option>
+        <option value="verb">Глаголы</option>
+        <option value="adjective">Прилагательные</option>
+        <option value="adverb">Наречия</option>
+        <option value="other">Другие</option>
+      </select>
+    </div>
+    <div id="wordList" class="word-list"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="section" id="tab-quiz">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Правильно</div><div class="stat-val" id="qRight">0</div></div>
+      <div class="stat"><div class="stat-label">Всего</div><div class="stat-val" id="qAll">0</div></div>
+      <div class="stat"><div class="stat-label">Точность</div><div class="stat-val" id="qAcc">—</div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q" id="quizQ">Загрузка слов...</div>
+      <div class="opts" id="quizOpts"></div>
+      <div class="feedback" id="quizFb"></div>
+      <button class="next-q-btn" id="quizNext" onclick="nextQuiz()">Следующий вопрос →</button>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <select class="filter-select" style="flex:1;" onchange="setQuizMode(this.value)">
+        <option value="en2ru">Английское → Русский</option>
+        <option value="ru2en">Русский → Английское</option>
+      </select>
+      <button class="nav-btn" onclick="resetQuiz()" style="font-size:13px;">↺ Сбросить</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════════
+let words = [];          // full array of {en, ru, ex, pos, rank}
+let learned = new Set(); // learned word indices
+let curCard = 0;
+let cardFlipped = false;
+let filteredWords = [];   // for list view
+let listPage = 0;
+const PAGE_SIZE = 50;
+let posFilter = '';
+let searchQuery = '';
+let quizMode = 'en2ru';
+let qRight = 0, qAll = 0, qAnswered = false, qCurrent = null;
+
+// Parts of speech map
+const POS_LABEL = { noun:'сущ.', verb:'гл.', adjective:'прил.', adverb:'нар.', pronoun:'мест.', preposition:'предл.', conjunction:'союз', determiner:'арт.', other:'др.' };
+
+// ═══════════════════════════════════════════════
+// WORD GENERATION — 3000 words in batches via AI
+// ═══════════════════════════════════════════════
+const TOTAL = 3000;
+const BATCH = 150; // words per API call
+const BATCHES = TOTAL / BATCH; // 20 batches
+
+// Pre-seeded top-1000 words list to guide the AI (just English words, no translations)
+// We split into 20 batches of 150 and ask AI to translate + add examples
+const TOP_WORDS_SEED = [
+ // Batch 1 (#1-150) — most common
+ "the,be,to,of,and,a,in,that,have,it,for,not,on,with,he,as,you,do,at,this,but,his,by,from,they,we,say,her,she,or,an,will,my,one,all,would,there,their,what,so,up,out,if,about,who,get,which,go,me,when,make,can,like,time,no,just,him,know,take,people,into,year,your,good,some,could,them,see,other,than,then,now,look,only,come,its,over,think,also,back,after,use,two,how,our,work,first,well,way,even,new,want,because,any,these,give,day,most,us",
+ // Batch 2 (#151-300)
+ "great,between,need,large,often,hand,high,place,hold,turn,found,tell,next,call,feel,keep,children,side,put,should,set,home,big,point,play,small,number,off,always,move,live,try,us,again,animal,world,near,build,self,earth,father,head,stand,own,page,show,every,form,before,help,city,much,through,door,where,those,thought,follow,came,want,show,also,around,form,three,small,set,put,end,does,another,well,large,need,big,same,left,along,may,something,seem,water,long,find,still,learn,plant,cover,food,sun,four,thought,let,keep,eye,never,last,door,between,country,plant",
+ // Batch 3 (#301-450)
+ "school,father,keep,tree,never,start,city,earth,eye,light,thought,head,under,story,saw,far,sea,draw,left,late,run,don't,while,press,close,night,real,life,few,open,seem,together,next,white,children,begin,got,walk,example,ease,paper,often,always,music,those,both,mark,book,letter,until,mile,river,car,feet,care,second,group,carry,take,state,once,book,hear,stop,without,cut,sure,watch,color,face,wood,main,open,seem,together,next,white,children,begin,got,walk,example,ease,paper",
+ // Batch 4 (#451-600)
+ "talk,bird,soon,body,dog,family,direct,pose,leave,song,measure,door,product,black,short,numeral,class,wind,question,happen,complete,ship,area,half,rock,order,fire,south,problem,piece,told,knew,pass,since,top,whole,king,space,heard,best,hour,better,true,during,hundred,five,remember,step,early,hold,west,ground,interest,reach,fast,verb,sing,listen,six,table,travel,less,morning,ten,simple,several,vowel,toward,war,lay,against,pattern,slow,center,love,person,money,serve,appear,road,map,rain,rule,govern,pull,cold,notice,voice,power,town,fine,drive,lead,cry,dark,machine,note,wait,plan,figure,star,box,noun,field",
+ // Batch 5 (#601-750)
+ "rest,correct,oh,able,pound,done,beauty,drive,stood,contain,front,teach,week,final,gave,green,oh,quick,develop,ocean,warm,free,minute,strong,special,behind,clear,tail,produce,fact,street,inch,lot,nothing,course,stay,wheel,full,force,blue,object,decide,surface,deep,moon,island,foot,system,busy,test,record,boat,common,gold,possible,plane,steady,dry,wonder,laugh,thousand,ago,ran,check,game,shape,equate,hot,miss,brought,heat,snow,tire,bring,yes,distant,fill,east,paint,language,among,grand,ball,yet,wave,drop,heart,am,present,heavy,dance,engine,position,arm,wide,sail",
+ // Batch 6 (#751-900)
+ "material,size,vary,settle,speak,weight,general,ice,matter,circle,pair,include,divide,syllable,felt,perhaps,pick,sudden,count,square,reason,length,represent,art,subject,region,energy,hunt,probable,bed,brother,egg,ride,cell,believe,fraction,forest,sit,race,window,store,summer,train,sleep,prove,lone,leg,exercise,wall,catch,mount,wish,sky,board,joy,winter,sat,written,wild,instrument,kept,glass,grass,cow,job,edge,sign,visit,past,soft,fun,bright,gas,weather,month,million,bear,finish,happy,hope,flower,clothe,strange,gone,jump,baby,eight,village,meet,root,buy,raise,solve,metal,whether,push,seven,paragraph",
+ // Batch 7 (#901-1050)
+ "third,shall,held,hair,describe,cook,floor,either,result,burn,hill,safe,cat,century,consider,type,law,bit,coast,copy,phrase,silent,tall,sand,soil,roll,temperature,finger,industry,value,fight,lie,beat,excite,natural,view,sense,ear,else,quite,broke,case,middle,kill,son,lake,moment,scale,loud,spring,observe,child,straight,consonant,nation,dictionary,milk,speed,method,organ,pay,age,section,dress,cloud,surprise,quiet,stone,tiny,climb,cool,design,poor,lot,experiment,bottom,key,iron,single,stick,flat,twenty,skin,smile,crease,hole,trade,melody,trip,office,receive,row,mouth,exact,symbol,die,least,trouble,shout,except,wrote,seed,tone,join,suggest,clean,break",
+ // Batch 8 (#1051-1200)
+ "lady,yard,rise,bad,blow,oil,blood,touch,grew,cent,mix,team,wire,cost,lost,brown,wear,garden,equal,sent,choose,fell,fit,flow,fair,bank,collect,save,control,decimal,gentle,woman,captain,practice,separate,difficult,doctor,please,protect,noon,whose,locate,ring,character,insect,caught,period,indicate,radio,spoke,atom,human,history,effect,electric,expect,crop,modern,element,hit,student,corner,party,supply,bone,rail,imagine,provide,agree,thus,capital,chair,danger,fruit,rich,thick,soldier,process,operate,guess,necessary,sharp,wing,create,neighbor,wash,bat,rather,crowd,corn,compare,poem,string,bell,depend,meat,rub,tube,famous,dollar",
+ // Batch 9 (#1201-1350)
+ "stream,fear,sight,thin,triangle,planet,hurry,chief,colony,clock,mine,tie,enter,major,fresh,search,send,yellow,gun,allow,print,dead,spot,desert,suit,current,lift,rose,continue,block,chart,hat,sell,success,company,subtract,event,particular,deal,swim,term,opposite,wife,shoe,shoulder,spread,arrange,camp,invent,cotton,born,determine,quart,nine,truck,noise,level,chance,gather,shop,stretch,throw,shine,property,column,molecule,select,wrong,gray,repeat,require,broad,prepare,salt,nose,plural,anger,claim,prepare,salt,nose,plural,anger,claim,oh,able,pound,done,beauty,drive,stood,contain,front,teach,week,final,gave,green",
+ // Batch 10 (#1351-1500)
+ "oxygen,sugar,death,pretty,skill,women,season,solution,magnet,silver,thank,branch,match,suffix,especially,fig,afraid,huge,sister,steel,discuss,forward,similar,guide,experience,score,apple,bought,led,pitch,coat,mass,card,band,rope,slip,win,dream,evening,condition,feed,tool,total,basic,smell,valley,nor,double,seat,arrive,master,track,parent,shore,division,sheet,substance,favor,connect,post,spend,chord,fat,glad,original,share,station,dad,bread,charge,proper,bar,offer,segment,slave,duck,instant,market,degree,populate,chick,dear,enemy,reply,drink,occur,support,speech,nature,range,steam,motion,path,liquid,log,meant,quotient,teeth,shell,neck",
+ // Batch 11 (#1501-1650)
+ "sky,board,joy,winter,sat,written,wild,instrument,kept,glass,grass,cow,job,edge,sign,visit,past,soft,fun,bright,gas,weather,month,million,bear,finish,happy,hope,flower,clothe,strange,gone,jump,baby,eight,village,meet,root,buy,raise,solve,metal,whether,push,seven,paragraph,third,shall,held,hair,describe,cook,floor,either,result,burn,hill,safe,cat,century,consider,type,law,bit,coast,copy,phrase,silent,tall,sand,soil,roll,temperature,finger,industry,value,fight,lie,beat,excite,natural,view,sense,ear,else,quite,broke,case,middle,kill,son,lake,moment,scale,loud,spring,observe,child,straight,consonant,nation,dictionary,milk,speed,method,organ,pay,age,section,dress,cloud,surprise",
+ // Batch 12 (#1651-1800)
+ "anger,audience,autumn,avenue,award,background,balance,barrier,battle,beach,bedroom,behavior,benefit,border,bottom,breakfast,breast,bridge,bureau,calm,campaign,cancel,candidate,capacity,career,carpet,ceiling,challenge,champion,channel,charity,chemical,chest,childhood,circuit,citizen,classic,climate,collect,comedy,comfort,comment,commit,communicate,community,complex,concentrate,conference,conflict,connect,conscience,construct,contact,contrast,convenient,conversation,convince,corner,corporate,counter,creative,creature,crew,crime,crisis,critic,culture,customer,cycle,damage,deadline,debate,decision,declaration,defeat,delay,democracy,department,depend,depression,describe,deserve,detail,develop,dialogue,difference,digital,direction,disaster",
+ // Batch 13 (#1801-1950)
+ "discipline,discussion,disease,dismiss,display,distance,distinction,document,domestic,dominant,economy,edition,education,election,electric,emotion,empire,employ,encourage,energy,engineer,enormous,entertainment,environment,episode,escape,evaluate,evidence,evolve,examine,exception,executive,exhibition,existence,expense,explore,express,extraordinary,failure,familiar,festival,figure,finance,flexible,focus,forecast,foreign,freedom,future,global,goal,government,growth,guarantee,guilt,habitat,heritage,highlight,identify,ignore,imagine,impact,important,improve,incident,increase,individual,influence,inform,inspire,interest,involve,journey,justice,knowledge,language,leadership,legal,limit,literature,local,location,manage,manufacture,maximum,measure",
+ // Batch 14 (#1951-2100)
+ "media,mental,minimum,mission,mixture,model,modern,moment,monitor,mortgage,movement,multiple,mystery,national,negative,network,normal,observe,obvious,occasion,opportunity,option,organize,original,outcome,participate,pattern,perform,physical,policy,political,popular,position,positive,potential,poverty,practical,prepare,pressure,previous,primary,priority,private,problem,process,professional,progress,project,protect,provide,publish,quality,realize,receive,reduce,reflect,relate,release,rely,research,resource,respond,responsibility,revenue,review,revolution,risk,safety,schedule,security,select,sensitive,serious,society,solution,specific,strategy,structure,study,style,submit,suggest,support,survive,system,target,technology,tension,theory",
+ // Batch 15 (#2101-2250)
+ "threat,throughout,tradition,transform,transport,ultimate,unique,universe,various,version,violence,vision,volume,volunteer,welfare,whereas,whereas,widespread,achieve,acquire,adapt,adjacent,adjust,administration,advance,advantage,advocate,affect,afford,agency,agriculture,alert,allocate,ambition,analyze,annual,anticipate,approach,appropriate,approximate,assess,assist,association,assume,assure,attitude,attract,authority,available,average,aware,brief,calculate,capacity,capture,celebrate,certificate,challenge,characteristic,charity,circumstance,cite,civilian,claim,classify,collaborate,collapse,collection,commitment,compatible,competition,complement,component,comprehensive,concept,conclude,consequence,considerable,constitute,construct,consult,consume,contemporary,continue,contribute,controversy,cooperate",
+ // Batch 16 (#2251-2400)
+ "coordinate,corporate,correspond,criterion,decline,dedicate,define,demonstrate,derive,detect,determine,devote,diminish,distinguish,distribute,dominate,efficiency,elaborate,eliminate,emerge,emphasize,enable,encounter,enhance,enterprise,entity,equivalent,establish,estimate,evaluate,evolve,exclude,exhibit,expand,explicit,expose,extent,facilitate,generate,guarantee,guideline,hypothesis,identify,illustrate,implement,imply,impose,incorporate,indicate,initial,integrate,interpret,introduce,investigate,involve,justify,maintain,manipulate,maximize,minimize,modify,motivate,negotiate,neutral,notion,obtain,operate,organize,outcome,output,overlap,participate,perceive,phenomenon,potential,priority,prohibit,promote,proportion,provide,purchase,pursue,qualify,recognize,recover,regulate,reinforce,reject,rely,represent,require,resolve",
+ // Batch 17 (#2401-2550)
+ "restrict,retain,reveal,revision,route,schedule,secure,seek,sequence,significant,simulate,speculate,stable,statistic,subsequent,substitute,sufficient,summarize,supplement,sustain,temporary,terminate,transfer,transmit,trend,undergo,uniform,utilize,valid,vary,verify,virtually,achieve,adequate,adjacent,advocate,aggregate,allocate,alternate,amend,analyze,anticipate,apparent,arbitrary,assess,assign,associate,attribute,available,behalf,benefit,bias,calculate,capacity,capture,category,challenge,characteristic,chart,circumstance,cite,classify,cluster,coefficient,cognitive,collaborate,commence,commitment,compile,complement,comprehensive,compute,concept,conclude,conflicting,consequence,considerable,constitute,constrain,context,contrast,contribute,coordinate,correlate",
+ // Batch 18 (#2551-2700)
+ "criteria,cycle,debate,decline,dedicate,define,demonstrate,denote,depict,derive,detect,devote,differentiate,dimension,discern,distinguish,diversify,dominate,draft,dynamic,effectiveness,elaborate,eliminate,emphasize,empirical,employ,encounter,enhance,entity,equivalent,establish,evaluate,evolve,exclude,explicit,facilitate,formula,framework,fundamental,generate,hypothesis,illustrate,impact,incorporate,indicate,initial,integrate,interpret,investigate,justify,label,layer,logic,maintain,manipulate,methodology,minimize,modify,monitor,motivate,navigate,neutral,notion,obtain,outcome,output,overlap,paradigm,perceive,phenomenon,primary,prohibit,promote,proportion,pursue,recognize,regulate,reinforce,reject,represent,require,resolve,restrict,retain,reveal,route,secure,sequence,simulate,speculate",
+ // Batch 19 (#2701-2850)
+ "statistic,substitute,sufficient,summarize,supplement,sustain,temporary,terminate,transfer,transmit,trend,undergo,uniform,utilize,valid,verify,abstract,academic,access,account,accurate,achieve,acquire,adapt,adequate,adjacent,adjust,administrate,advance,advantage,advocate,affect,afford,agency,agriculture,alert,allocate,ambition,analyze,annual,anticipate,approach,appropriate,approximate,assess,assist,association,assume,assure,attitude,attract,authority,average,aware,calculate,capture,celebrate,certificate,characteristic,classify,collaborate,collapse,commitment,compatible,competition,complement,component,comprehensive,concept,conclude,consequence,considerable,constitute,construct,consult,consume,contemporary,contribute,controversy,cooperate,coordinate,correspond,criterion,dedicate,define,demonstrate,derive,detect,determine,devote,diminish,distinguish,distribute,dominate",
+ // Batch 20 (#2851-3000)
+ "efficiency,elaborate,eliminate,emerge,emphasize,enable,encounter,enhance,enterprise,entity,equivalent,establish,estimate,evaluate,evolve,exclude,exhibit,expand,explicit,expose,extent,facilitate,generate,guideline,hypothesis,illustrate,implement,imply,impose,incorporate,indicate,initial,integrate,interpret,introduce,investigate,involve,justify,maintain,manipulate,maximize,minimize,modify,motivate,negotiate,neutral,notion,obtain,operate,organize,output,overlap,participate,perceive,phenomenon,potential,prohibit,promote,proportion,provide,purchase,pursue,qualify,recognize,recover,regulate,reinforce,reject,rely,represent,require,resolve,restrict,retain,reveal,revision,route,schedule,secure,seek,sequence,significant,simulate,speculate,stable,statistic,subsequent,substitute,sufficient,summarize,supplement,sustain,temporary,terminate,transfer,transmit,trend,undergo,uniform,utilize,valid,vary,verify"
+];
+
+async function generateBatch(batchIndex) {
+  const seedWords = TOP_WORDS_SEED[batchIndex] || '';
+  const startRank = batchIndex * BATCH + 1;
+  const endRank = startRank + BATCH - 1;
+
+  const prompt = `You are a Russian-English dictionary generator. Generate exactly ${BATCH} English vocabulary entries for ranks ${startRank}-${endRank} in a list of the 3000 most common English words.
+
+Use these seed words as guidance (translate and add examples for each): ${seedWords}
+
+Return ONLY a valid JSON array with exactly ${BATCH} objects. Each object must have:
+- "en": the English word (string)
+- "ru": Russian translation (string, concise 1-3 words)
+- "ex": one short example sentence in English (max 10 words)
+- "pos": part of speech — one of: noun, verb, adjective, adverb, pronoun, preposition, conjunction, determiner, other
+
+Example format:
+[{"en":"apple","ru":"яблоко","ex":"I eat an apple every day.","pos":"noun"},...]
+
+Return ONLY the JSON array, no other text, no markdown code blocks.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 4000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!response.ok) throw new Error('API error: ' + response.status);
+  const data = await response.json();
+  const text = data.content.map(c => c.text || '').join('');
+  const clean = text.replace(/```json|```/g, '').trim();
+  const parsed = JSON.parse(clean);
+  return parsed.map((w, i) => ({ ...w, rank: startRank + i }));
+}
+
+async function loadAllWords() {
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  const statusEl = document.getElementById('loadStatus');
+  const countEl = document.getElementById('loadCount');
+  const barEl = document.getElementById('loadBar');
+
+  // Check localStorage cache
+  const cached = localStorage.getItem('english3k_words_v2');
+  if (cached) {
+    try {
+      words = JSON.parse(cached);
+      if (words.length >= 2000) {
+        finishLoading();
+        return;
+      }
+    } catch(e) {}
+  }
+
+  words = [];
+  let errors = 0;
+
+  for (let i = 0; i < BATCHES; i++) {
+    statusEl.textContent = `Загружаем слова ${i * BATCH + 1}–${(i + 1) * BATCH}...`;
+    try {
+      const batch = await generateBatch(i);
+      words.push(...batch);
+      const pct = Math.round((words.length / TOTAL) * 100);
+      barEl.style.width = pct + '%';
+      countEl.textContent = words.length + ' / ' + TOTAL + ' слов';
+    } catch(e) {
+      console.error('Batch', i, 'failed:', e);
+      errors++;
+      // Add placeholder words for failed batch
+      for (let j = 0; j < BATCH; j++) {
+        words.push({ en: '—', ru: '—', ex: '—', pos: 'other', rank: i * BATCH + j + 1 });
+      }
+    }
+    // Small delay to avoid rate limits
+    if (i < BATCHES - 1) await new Promise(r => setTimeout(r, 300));
+  }
+
+  // Save to cache
+  try { localStorage.setItem('english3k_words_v2', JSON.stringify(words)); } catch(e) {}
+
+  finishLoading();
+}
+
+function finishLoading() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('totalBadge').textContent = words.length + ' слов';
+  filteredWords = [...words];
+  renderCard();
+  renderList();
+  buildQuiz();
+  buildCategoryJumps();
+}
+
+function retryLoad() {
+  localStorage.removeItem('english3k_words_v2');
+  document.getElementById('cardsError').style.display = 'none';
+  loadAllWords();
+}
+
+// ═══════════════════════════════════════════════
+// FLASHCARDS
+// ═══════════════════════════════════════════════
+function renderCard() {
+  if (!words.length) return;
+  const w = words[curCard];
+  cardFlipped = false;
+  document.getElementById('cardFront').style.display = '';
+  document.getElementById('cardBack').style.display = 'none';
+  document.getElementById('cEn').textContent = w.en;
+  document.getElementById('cPos2').textContent = POS_LABEL[w.pos] || '';
+  document.getElementById('cardPos').textContent = '#' + (w.rank || curCard + 1);
+  document.getElementById('cEn2').textContent = w.en;
+  document.getElementById('cPos4').textContent = POS_LABEL[w.pos] || '';
+  document.getElementById('cRu').textContent = w.ru;
+  document.getElementById('cEx').textContent = '"' + w.ex + '"';
+  document.getElementById('cardPos3').textContent = '#' + (w.rank || curCard + 1);
+  document.getElementById('cPos').textContent = (curCard + 1) + '/' + words.length;
+  document.getElementById('cardProgress').textContent = (curCard + 1) + ' / ' + words.length;
+  document.getElementById('cLearned').textContent = learned.size;
+  document.getElementById('cLeft').textContent = words.length - learned.size;
+  const pct = (curCard / (words.length - 1)) * 100;
+  document.getElementById('progBar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('learnedBadge').textContent = learned.size + ' изучено';
+  // Show learned badge
+  const old = document.querySelector('.learned-badge');
+  if (old) old.remove();
+  if (learned.has(curCard)) {
+    const b = document.createElement('div');
+    b.className = 'learned-badge';
+    b.textContent = '✓ Изучено';
+    document.getElementById('cardFront').appendChild(b);
+  }
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('cardFront').style.display = cardFlipped ? 'none' : '';
+  document.getElementById('cardBack').style.display = cardFlipped ? '' : 'none';
+}
+function nextCard() { if (curCard < words.length - 1) { curCard++; renderCard(); } }
+function prevCard() { if (curCard > 0) { curCard--; renderCard(); } }
+function markKnown() {
+  learned.add(curCard);
+  saveProgress();
+  renderCard();
+  setTimeout(nextCard, 250);
+}
+function shuffleCards() {
+  words = words.sort(() => Math.random() - 0.5);
+  curCard = 0;
+  renderCard();
+}
+function jumpToCategory(pos) {
+  if (!pos) { curCard = 0; renderCard(); return; }
+  const idx = words.findIndex(w => w.pos === pos);
+  if (idx >= 0) { curCard = idx; renderCard(); }
+}
+function buildCategoryJumps() {
+  const sel = document.getElementById('catJump');
+  const poses = [...new Set(words.map(w => w.pos))].filter(Boolean);
+  poses.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = POS_LABEL[p] || p;
+    sel.appendChild(o);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// LIST VIEW
+// ═══════════════════════════════════════════════
+function renderList() {
+  let source = words;
+  if (posFilter) source = source.filter(w => w.pos === posFilter);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    source = source.filter(w => w.en.toLowerCase().includes(q) || w.ru.toLowerCase().includes(q));
+  }
+  filteredWords = source;
+  const total = Math.ceil(filteredWords.length / PAGE_SIZE);
+  const start = listPage * PAGE_SIZE;
+  const pageWords = filteredWords.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('wordList').innerHTML = pageWords.map((w, i) => `
+    <div class="word-row ${learned.has(words.indexOf(w)) ? 'is-learned' : ''}"
+         onclick="jumpToWord(${words.indexOf(w)})">
+      <span class="wrow-num">#${w.rank || words.indexOf(w) + 1}</span>
+      <span class="wrow-en">${w.en}</span>
+      <span class="wrow-ru">${w.ru}</span>
+      <span class="wrow-pos">${POS_LABEL[w.pos] || ''}</span>
+    </div>`).join('');
+
+  // Pagination
+  const pg = document.getElementById('pagination');
+  if (total <= 1) { pg.innerHTML = ''; return; }
+  let html = '';
+  if (listPage > 0) html += `<button class="page-btn" onclick="goPage(${listPage - 1})">←</button>`;
+  html += `<span class="page-info">${listPage + 1} / ${total}</span>`;
+  if (listPage < total - 1) html += `<button class="page-btn" onclick="goPage(${listPage + 1})">→</button>`;
+  pg.innerHTML = html;
+}
+function goPage(p) { listPage = p; renderList(); window.scrollTo(0,0); }
+function searchWords(q) { searchQuery = q; listPage = 0; renderList(); }
+function filterByPos(p) { posFilter = p; listPage = 0; renderList(); }
+function jumpToWord(idx) {
+  curCard = idx; switchTab('cards', document.querySelector('.tab'));
+  document.querySelectorAll('.tab')[0].click();
+}
+
+// ═══════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════
+function buildQuiz() {
+  if (words.length < 4) return;
+  const pool = [...words].filter(w => w.en !== '—').sort(() => Math.random() - 0.5).slice(0, 4);
+  qCurrent = pool[Math.floor(Math.random() * 4)];
+  qAnswered = false;
+
+  const isEn2Ru = quizMode === 'en2ru';
+  document.getElementById('quizQ').innerHTML = isEn2Ru
+    ? 'Как переводится: <span class="quiz-word">"' + qCurrent.en + '"</span>?'
+    : 'Как по-английски: <span class="quiz-word">"' + qCurrent.ru + '"</span>?';
+
+  document.getElementById('quizOpts').innerHTML = pool.map(w => {
+    const label = isEn2Ru ? w.ru : w.en;
+    return `<button class="opt" onclick="answerQuiz(this,'${label.replace(/'/g,"\\'")}')">${label}</button>`;
+  }).join('');
+  document.getElementById('quizFb').textContent = '';
+  document.getElementById('quizFb').className = 'feedback';
+  document.getElementById('quizNext').style.display = 'none';
+}
+
+function answerQuiz(btn, chosen) {
+  if (qAnswered) return;
+  qAnswered = true; qAll++;
+  const correct = quizMode === 'en2ru' ? qCurrent.ru : qCurrent.en;
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    qRight++;
+    document.getElementById('quizFb').textContent = '✓ Правильно!';
+    document.getElementById('quizFb').className = 'feedback ok';
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('quizFb').textContent = '✗ Правильный ответ: ' + correct;
+    document.getElementById('quizFb').className = 'feedback err';
+    document.querySelectorAll('.opt').forEach(b => { if (b.textContent.trim() === correct) b.classList.add('correct'); });
+  }
+  document.getElementById('qRight').textContent = qRight;
+  document.getElementById('qAll').textContent = qAll;
+  document.getElementById('qAcc').textContent = qAll > 0 ? Math.round(qRight / qAll * 100) + '%' : '—';
+  document.getElementById('quizNext').style.display = 'block';
+}
+function nextQuiz() { buildQuiz(); }
+function resetQuiz() { qRight = 0; qAll = 0; document.getElementById('qRight').textContent = 0; document.getElementById('qAll').textContent = 0; document.getElementById('qAcc').textContent = '—'; buildQuiz(); }
+function setQuizMode(m) { quizMode = m; buildQuiz(); }
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'list') renderList();
+  if (name === 'quiz') buildQuiz();
+}
+
+// ═══════════════════════════════════════════════
+// PROGRESS PERSISTENCE
+// ═══════════════════════════════════════════════
+function saveProgress() {
+  try { localStorage.setItem('english3k_learned', JSON.stringify([...learned])); } catch(e) {}
+}
+function loadProgress() {
+  try {
+    const s = localStorage.getItem('english3k_learned');
+    if (s) learned = new Set(JSON.parse(s));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD NAVIGATION
+// ═══════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  const activeTab = document.querySelector('.section.active');
+  if (!activeTab) return;
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  if (e.key === 'k' || e.key === 'к') markKnown();
+});
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+loadProgress();
+loadAllWords();
+</script>
+</body>
+</html>
